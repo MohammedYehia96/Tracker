@@ -1,9 +1,4 @@
-const V="2026-12-06-manual-update-1",C="trk-"+V,A=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-512-maskable.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));
-self.addEventListener("message",e=>{if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting();});
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{
- const q=e.request;if(q.method!=="GET")return;
- if(q.mode==="navigate"){e.respondWith(fetch(q).then(res=>{if(res.ok){const k=res.clone();caches.open(C).then(c=>c.put("index.html",k));}return res;}).catch(()=>caches.match("index.html",{ignoreSearch:true}).then(r=>r||caches.match("./"))));return;}
- e.respondWith(caches.match(q,{ignoreSearch:true}).then(r=>{const n=fetch(q).then(res=>{if(res.ok){const k=res.clone();caches.open(C).then(c=>c.put(q,k));}return res;}).catch(()=>r);return r||n;}));
-});
+const V="2026-12-06-latest-habits-manual-minutes-2",C="prod-"+V,A=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-512-maskable.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("prod-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;if(q.mode==="navigate"){e.respondWith(fetch(q).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put("index.html",c))}return r}).catch(()=>caches.match("index.html").then(r=>r||caches.match("./"))));return}e.respondWith(caches.match(q,{ignoreSearch:true}).then(r=>{const n=fetch(q).then(x=>{if(x.ok){const c=x.clone();caches.open(C).then(y=>y.put(q,c))}return x}).catch(()=>r);return r||n}))});
