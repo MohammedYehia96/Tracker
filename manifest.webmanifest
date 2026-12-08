@@ -1,12 +1,12 @@
 {
   "name": "إنتاجيتي",
   "short_name": "إنتاجيتي",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./index.html",
+  "description": "تطبيق إنتاجيتي لتنظيم الدراسة والعادات والمهام",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f7f8",
   "theme_color": "#2e7d8c",
-  "description": "تطبيق إنتاجيتي لإدارة الدراسة والمهام والعادات"
+  "lang": "ar",
+  "dir": "rtl"
 }

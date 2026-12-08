@@ -108,7 +108,7 @@ function applyPrefs(){document.documentElement.dataset.theme=PREF.theme;document
 function setTheme(v){PREF.theme=v;localStorage.setItem("prod2_theme",v);applyPrefs();render();}
 applyPrefs();
 
-const SVG_NS="http://www.w3.org/2000/svg",SVG_TAGS=new Set(["svg","g","line","rect","text","circle","path","polyline","polygon"]);const h=(t,a,...c)=>{const e=SVG_TAGS.has(t)?document.createElementNS(SVG_NS,t):document.createElement(t);for(const k in a||{}){if(k=="class")e.className=a[k];else if(k.startsWith("on"))e[k]=a[k];else if(k=="checked")e.checked=!!a[k];else e.setAttribute(k,a[k])}c.flat(Infinity).forEach(x=>e.append(x==null||x===false?"":x));if(t=="details"){const k=(a&&a["data-op"])||(e.firstChild?e.firstChild.textContent:"").split(" — ")[0].split(" (")[0];if(OP[k])e.open=true;e.ontoggle=()=>{OP[k]=e.open}}return e},OP={},$=s=>document.querySelector(s);
+const SVG_NS="http://www.w3.org/2000/svg",SVG_TAGS=new Set(["svg","g","line","rect","text","circle","path","polyline","polygon"]);const h=(t,a,...c)=>{const e=SVG_TAGS.has(t)?document.createElementNS(SVG_NS,t):document.createElement(t);for(const k in a||{}){if(k=="class")e.className=a[k];else if(k.startsWith("on"))e[k]=a[k];else if(k=="checked")e.checked=!!a[k];else if(["disabled","selected","multiple","required","readonly","autofocus","hidden","open"].includes(k.toLowerCase())){if(a[k])e.setAttribute(k,"");else e.removeAttribute(k)}else e.setAttribute(k,a[k])}c.flat(Infinity).forEach(x=>e.append(x==null||x===false?"":x));if(t=="details"){const k=(a&&a["data-op"])||(e.firstChild?e.firstChild.textContent:"").split(" — ")[0].split(" (")[0];if(OP[k])e.open=true;e.ontoggle=()=>{OP[k]=e.open}}return e},OP={},$=s=>document.querySelector(s);
 const subN=i=>(S.subs.find(x=>x.id==i)||{n:"—"}).n,chOf=i=>S.chs.find(x=>x.id==i),mins=e=>e.ss.reduce((a,x)=>a+x.m,0),habAt=k=>S.habs.filter(x=>x.from<=k&&(!x.arch||k<x.arch)&&(!x.tr||Number(x.tg??1)>0)&&(!x.dw||!x.dw.length||x.dw.includes(new Date(k+"T00:00:00").getDay()))),rec=e=>e&&!e.sk&&(mins(e)>0||e.p>0||Object.keys(e.h).length>0||e.n||(e.q&&e.q.length>0)||(e.xl&&e.xl.length>0)||(e.hv&&Object.keys(e.hv).length>0)||(e.gv&&Object.keys(e.gv).length>0)),studyOk=e=>mins(e)/60>=S.sm,act=k=>((on("s")&&Number(S.gS)>0)?1:0)+((on("p")&&Number(S.gP)>0)?1:0)+(on("q")&&Object.values(qTargets()).some(v=>Number(v)>0)?1:0)+habAt(k).length,done=(e,k)=>((on("s")&&Number(S.gS)>0&&studyOk(e))?1:0)+((on("p")&&Number(S.gP)>0&&e.p>=S.gP)?1:0)+((on("q")&&["n","rn","ro"].some(k=>Number(qTargets()[k])>0)&&["n","rn","ro"].every(k=>Number(qTargets()[k])<=0||qDayCount(e)[k]>=Number(qTargets()[k])))?1:0)+habAt(k).filter(x=>e.h[x.id]).length;
 const score=(e,k)=>{if(!rec(e))return null;const w=[on("s")&&Number(S.gS)>0?S.w[0]:0,on("p")&&Number(S.gP)>0?S.w[1]:0,act(k)>0?S.w[2]:0],T=w[0]+w[1]+w[2];if(!T)return 0;return(Math.min(1,S.gS>0?mins(e)/60/S.gS:0)*w[0]+Math.min(1,S.gP>0?e.p/S.gP:0)*w[1]+(act(k)>0?done(e,k)/act(k):0)*w[2])/T},ent=k=>S.days[k]||(S.days[k]={ss:[],p:0,h:{},n:""});
 function validState(x){
@@ -172,7 +172,27 @@ const left=s.ex?Math.ceil((pd(s.ex)-T)/864e5):null;return{n:l.length,rem,unk,pac
 function planTxt(s){const p=plan(s),o=[];if(!p.n)return["لا فصول متبقية ✅"];o.push("المتبقي: "+p.n+" فصل"+(p.rem?" • ⏱ ~"+(p.rem/60).toFixed(1)+" ساعة":"")+(p.unk?" (+"+p.unk+" بلا عدّاد)":""));
 if(p.fin)o.push("📅 بوتيرتك ("+p.pace+" د/يوم) تنتهي تقريباً في "+p.fin);
 if(s.ex){if(p.left<0)o.push("فات موعد الانتهاء");else o.push("🎯 موعد الانتهاء بعد "+p.left+" يوم"+(p.req?" • المطلوب "+p.req+" د/يوم "+(p.pace>=p.req?"✅ على المسار":"⚠ أضف "+(p.req-p.pace)+" د يومياً"):p.left>=0?" • "+(p.n/(p.left+1)).toFixed(1)+" فصل/يوم":""))}if(s.ex&&p.left>=0)qt(s).forEach(z=>o.push("📌 اليوم: "+z.q+" "+UN[z.u]+(z.parts.length?" ("+z.parts.join("، ")+")":"")+(z.dn?" — أنجزت "+z.dn:"")));paceTxt(s).forEach(t=>o.push(t));return o}
-const exRow=s=>h("div",{},h("div",{class:"row",style:"gap:7px;align-items:center;flex-wrap:wrap"},h("span",{},"📅 موعد انتهاء الكورس"),h("input",{type:"date",value:s.ex||"",style:"flex:1;min-width:130px",onchange:e=>{s.ex=e.target.value;save();render()}}),h("button",{type:"button",class:"st s0",style:"white-space:nowrap",onclick:e=>{e.preventDefault();e.stopPropagation();delete s.ex;flushSave();render()}},"حذف الموعد")),paceRow(s),planTxt(s).map(t=>h("div",{class:"mut"},t)));
+function updateSubjectDeadline(s,next){
+ const previous=s.ex||"";
+ s.ex=next||"";
+ const own=(S.chs||[]).filter(c=>String(c.sub)===String(s.id)&&!c.arch);
+ own.forEach(c=>{if(!c.ex||c.ex===previous){if(next)c.ex=next;else delete c.ex;}});
+ const selected=new Set((S.smartDistributionChapters||[]).map(String));
+ const affected=own.filter(c=>selected.has(String(c.id))||(S.td||[]).some(t=>t&&String(t.c)===String(c.id)&&(t.smartPlan===true||t.planType==="smart")&&!tdDone(t)));
+ const ids=affected.map(c=>String(c.id));
+ syncDeadlineTasks();
+ if(ids.length&&next&&next>=dk(new Date())){
+  const oldSelection=S.smartDistributionChapters||[];
+  const oldRange=smartOpts.range;
+  S.smartDistributionChapters=ids;
+  smartOpts.range="exam";
+  buildSmartStudyPlan();
+  S.smartDistributionChapters=oldSelection;
+  smartOpts.range=oldRange;
+ }
+ flushSave();render();
+}
+const exRow=s=>h("div",{},h("div",{class:"row",style:"gap:7px;align-items:center;flex-wrap:wrap"},h("span",{},"📅 موعد انتهاء الكورس"),h("input",{type:"date",value:s.ex||"",style:"flex:1;min-width:130px",onchange:e=>{updateSubjectDeadline(s,e.target.value)}}),h("button",{type:"button",class:"st s0",style:"white-space:nowrap",onclick:e=>{e.preventDefault();e.stopPropagation();updateSubjectDeadline(s,"")}},"حذف الموعد")),paceRow(s),planTxt(s).map(t=>h("div",{class:"mut"},t)));
 function revCard(k){const d=dueL(k);return d.length?h("div",{class:"card"},h("h2",{},"🔁 مراجعات مستحقة ("+d.length+")"),d.map(({c,late})=>h("div",{class:"row"},h("span",{},subN(c.sub)+" • "+c.n+" • "+((c.rv||0)+1)+"/4"+(late>0?" (متأخر "+late+" يوم)":"")),bt("✓ تمت",()=>c.rv=(c.rv||0)+1)))):""}
 function examCard(){const t=dk(new Date()),l=S.subs.filter(s=>!s.arch&&s.ex&&s.ex>=t);return l.length?h("div",{class:"card"},h("h2",{},"🎯 خطة الإنجاز"),l.map(s=>h("div",{style:"margin-bottom:8px"},h("b",{},s.n),planTxt(s).map(x=>h("div",{class:"mut"},x))))):""}
 function qLbl(x){if(!x.r)return SU[x.su]+" • "+QK[x.k]+" × "+x.n;const g={};x.r.slice().sort((a,b)=>a-b).forEach(i=>{const z=Math.floor(i/4)+1;(g[z]=g[z]||[]).push(i%4+1)});return Object.keys(g).map(z=>"حزب "+z+": ربع "+g[z].join("، ")).join(" | ")+" • "+QK[x.k]+(x.su!=null?" • "+SU[x.su]:"")}
@@ -246,15 +266,18 @@ function chapterPaceRow(c){
  h("div",{class:"mut"},pace>0?(days<=left+1?"✅ بهذه الوتيرة تنتهي تقريباً "+finish:"⚠ الوقت لن يسعفك بهذه الوتيرة؛ تنتهي "+finish+" بعد الموعد. الحد الأدنى: "+required+" "+(weekly?UN[c.u]+" في الأسبوع":UN[c.u]+" في اليوم")):"المتبقي "+rem+" "+UN[c.u]+" • الحد الأدنى المطلوب "+required+" "+(weekly?UN[c.u]+" في الأسبوع":UN[c.u]+" في اليوم")))
 }
 function chEdit(c){const u=h("select",{onchange:e=>{c.u=e.target.value;save();render()}},[["","بدون عدّاد"],["p","صفحات"],["v","فيديوهات"],["l","محاضرات"]].map(([v,t])=>h("option",{value:v},t)));u.value=c.u||"";
-return h("div",{style:"width:100%;display:grid;gap:6px;margin-top:4px"},h("input",{value:c.n,onchange:e=>{c.n=e.target.value.trim()||c.n;save();render()}}),u,h("div",{class:"mut"},"موعد انتهاء الفصل (اختياري):"),h("div",{style:"display:flex;gap:7px;align-items:center"},h("input",{type:"date",value:c.ex||"",style:"flex:1;min-width:0",onchange:e=>{c.ex=e.target.value;smartOpts.range='exam';save();render();if(c.ex&&c.ex>=dk(new Date())&&(S.smartDistributionChapters||[]).map(String).includes(String(c.id)))buildSmartStudyPlan()}}),h("button",{type:"button",class:"st s0",style:"white-space:nowrap",onclick:e=>{e.preventDefault();e.stopPropagation();delete c.ex;smartOpts.range='exam';flushSave();render()}},"حذف الموعد")),chapterPaceRow(c),c.u?h("input",{type:"number",min:0,placeholder:"العدد الكلي",value:c.t||"",onchange:e=>{c.t=+e.target.value||0;upC(c);save();render()}}):"",c.u=="v"||c.u=="l"?h("input",{type:"number",min:0,placeholder:"مدة الواحد (دقيقة)",value:c.l||"",onchange:e=>{c.l=+e.target.value||0;save();render()}}):"",moveCh(c))}
+return h("div",{style:"width:100%;display:grid;gap:6px;margin-top:4px"},h("input",{value:c.n,onchange:e=>{c.n=e.target.value.trim()||c.n;save();render()}}),u,h("div",{class:"mut"},"موعد انتهاء الفصل (اختياري):"),h("div",{style:"display:flex;gap:7px;align-items:center"},h("input",{type:"date",value:c.ex||"",style:"flex:1;min-width:0",onchange:e=>{c.ex=e.target.value;syncDeadlineTasks();smartOpts.range='exam';save();render();if(c.ex&&c.ex>=dk(new Date())&&(S.smartDistributionChapters||[]).map(String).includes(String(c.id)))buildSmartStudyPlan()}}),h("button",{type:"button",class:"st s0",style:"white-space:nowrap",onclick:e=>{e.preventDefault();e.stopPropagation();delete c.ex;syncDeadlineTasks();smartOpts.range='exam';flushSave();render()}},"حذف الموعد")),chapterPaceRow(c),c.u?h("input",{type:"number",min:0,placeholder:"العدد الكلي",value:c.t||"",onchange:e=>{c.t=+e.target.value||0;upC(c);save();render()}}):"",c.u=="v"||c.u=="l"?h("input",{type:"number",min:0,placeholder:"مدة الواحد (دقيقة)",value:c.l||"",onchange:e=>{c.l=+e.target.value||0;save();render()}}):"",moveCh(c))}
 function qt(s){const k=dk(new Date()),left=s.ex?Math.round((pd(s.ex)-pd(k))/864e5):-1;if(left<0)return[];const dd=left+1,out=[];
 ["p","v","l"].forEach(u=>{const l=S.chs.filter(c=>c.sub==s.id&&!c.arch&&c.st<2&&c.u==u&&c.t>0);if(!l.length)return;const dn=S.days[k]?S.days[k].ss.filter(x=>x.s==s.id&&(chOf(x.c)||{}).u==u).reduce((a,x)=>a+x.a,0):0,rem=l.reduce((a,c)=>a+Math.max(0,c.t-c.d),0),q=Math.ceil((rem+dn)/dd);
 let need=Math.max(0,q-dn);const parts=[];for(const c of l){if(need<=0)break;const r=Math.max(0,c.t-c.d);if(!r)continue;const t=Math.min(r,need);parts.push(c.n+": "+(c.d+1)+(t>1?"–"+(c.d+t):""));need-=t}out.push({u,q,dn,parts})});
 const nc=S.chs.filter(c=>c.sub==s.id&&!c.arch&&c.st<2&&!c.u);if(nc.length)out.push({u:"c",q:Math.ceil(nc.length/dd),dn:0,parts:[]});return out}
 const kp2=(v,l)=>h("div",{class:"kpi"},h("b",{},v),l);
 let xs={x:"",v:10,nm:"",u:"m"},tf={t:"",k:"t",d:dk(new Date()),st:0,s:"",c:""};
-let taskOpts={priority:3,repeat:"none",remind:""},taskFilter="all",subOpen="",subDraft="",calMode="month";
+let taskOpts={priority:3,repeat:"none",remind:"",deadline:""},taskEdit="",taskFilter="all",subOpen="",subDraft="",calMode="month";
 let smartOpts={range:"7",distribution:"even",scope:"all",startToday:true,normalQty:10,intensiveQty:20,intensiveDays:[0,2,4],intensiveMode:"days",intensiveDates:[],pendingIntensiveDate:"",uniformMode:"manual"};
+let weeklyDistributionOpts={subject:"",target:"subject",chapter:"",unit:"lecture",count:8,perWeek:2,quantity:"",start:dk(new Date())};
+let weeklyDistributionNotice="";
+let distributionMode="smart";
 let smartDeleteArmed=false;
 let subEdit={task:"",index:-1,text:""};
 function sportCard(k,e,up){const X=S.xs||[],xl=e.xl||[],fz=id=>X.find(z=>z.id==id)||{n:"—",u:"m"};if(!X.some(z=>z.id==xs.x))xs.x=X[0]?X[0].id:"";
@@ -283,6 +306,7 @@ return h("div",{class:"card",style:"margin:4px 0;background:var(--chip)"},h("div
 function pjBtn(k){const c=chOf(sel.c);if(!c||c.st==2||k!=dk(new Date()))return"";const t=(S.td||[]).find(x=>x.c==c.id&&x.d==k&&!x.pp)||{id:"ch:"+c.id,t:"دراسة: "+subN(c.sub)+" • "+c.n,d:k,s:c.sub,c:c.id,ok:""};
 return[sp(),h("button",{style:"width:100%",onclick:()=>{pj=pj==t.id?"":t.id;render()}},"↪ لم أُنهِ هذا الفصل اليوم — أجّله"),pj==t.id?pjPanel(t):""]}
 let pq="",pqv={a:0,m:20};
+let weeklyTaskEdit="",weeklyDeleteConfirm="";
 function pqPanel(t){const c=chOf(t.c),today=dk(new Date()),study=t.s&&(t.q||(c&&c.u)),u=c&&c.u?UN[c.u]:"",note=h("div",{class:"mut"},"سجّل ما أنجزته من «"+t.t+"» دون إنهاء المهمة كلها:");
 if(study)return h("div",{class:"card",style:"margin:4px 0;background:var(--chip)"},note,u?h("div",{class:"row"},h("span",{},"أنجزت ("+u+")"),h("input",{class:"n",type:"number",min:0,value:pqv.a||"",onchange:e=>pqv.a=+e.target.value||0})):"",h("div",{class:"row"},h("span",{},"المدة (دقيقة)"),h("input",{class:"n",type:"number",min:0,value:pqv.m,onchange:e=>pqv.m=+e.target.value||0})),h("button",{class:"pri",style:"width:100%",onclick:()=>{if(pqv.m>0||pqv.a>0){const d=t.d&&t.d<=today?t.d:today;addS(d,t.s,t.c,pqv.m,u?pqv.a:0);pqv.a=0;pq="";save();render()}}},"تسجيل الإنجاز"));
 const set=p=>{t.pc=Math.min(100,Math.max(0,p));if(t.pc>=100){t.ok=today;pq=""}save();render()};
@@ -294,18 +318,94 @@ function taskAction(icon,label,fn,kind=""){
   catch(err){console.error("Task action failed:",label,err);alert("تعذر تنفيذ «"+label+"». لم يتم تجاهل الخطأ؛ تحقق من البيانات وحاول مجدداً.")}
  }},h("span",{class:"task-ico","aria-hidden":"true"},icon),h("small",{},label));
 }
+function weeklyTaskEditPanel(t){
+ const title=h("input",{type:"text",value:t.t||"",style:"width:100%;padding:9px",placeholder:"عنوان الجلسة"});
+ const date=h("input",{type:"date",value:t.d||"",style:"width:100%;padding:9px"});
+ const qty=h("input",{type:"number",min:0,step:"any",value:t.q??"",style:"width:100%;padding:9px",placeholder:"اتركها فارغة دون كمية"});
+ return h("div",{class:"card",style:"margin:7px 0;background:var(--chip)"},
+  h("b",{},"تعديل جلسة الجدول"),
+  h("label",{},"اسم الجلسة"),title,
+  h("label",{},"تاريخ الجلسة"),date,
+  h("label",{},"الكمية (اختياري)"),qty,
+  h("div",{class:"row",style:"margin-top:8px;gap:7px"},
+   h("button",{type:"button",class:"pri",onclick:()=>{
+    const name=title.value.trim(),day=date.value,raw=qty.value.trim();
+    if(!name){alert("اكتب اسم الجلسة أولاً.");return}
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!Number.isFinite(new Date(day+"T00:00:00").getTime())){alert("اختر تاريخاً صحيحاً.");return}
+    const amount=raw===""?null:Number(raw);
+    if(amount!==null&&(!Number.isFinite(amount)||amount<0)){alert("الكمية يجب أن تكون صفراً أو أكبر.");return}
+    t.t=name;t.d=day;if(amount===null||amount===0)delete t.q;else t.q=amount;
+    const plan=(S.weeklySchedules||[]).find(x=>String(x.id)===String(t.weeklyScheduleId));
+    if(plan){const row=(plan.rows||[]).find(x=>String(x.id)===String(t.id));if(row){row.title=t.t;row.date=t.d;}}
+    weeklyTaskEdit="";save();render();
+   }},"حفظ التعديل"),
+   h("button",{type:"button",class:"st",onclick:()=>{weeklyTaskEdit="";render()}},"إلغاء")
+  )
+ );
+}
+function weeklySessionDeletePanel(t){
+ return h("div",{class:"card",style:"margin:7px 0;border:1px solid var(--danger,#b33);padding:10px"},
+  h("b",{},"تأكيد حذف الجلسة"),
+  h("div",{class:"mut"},"هل تريد حذف هذه الجلسة نهائياً؟"),
+  h("div",{class:"row",style:"gap:8px;margin-top:8px"},
+   h("button",{type:"button",class:"st s3",onclick:()=>{
+    snap();trs("td",t,t.t);
+    S.td=(S.td||[]).filter(x=>x!==t&&String(x.id)!==String(t.id));
+    const plan=(S.weeklySchedules||[]).find(x=>String(x.id)===String(t.weeklyScheduleId));
+    if(plan){
+     plan.taskIds=(plan.taskIds||[]).filter(id=>String(id)!==String(t.id));
+     plan.rows=(plan.rows||[]).filter(r=>String(r.id)!==String(t.id));
+     plan.count=plan.taskIds.length;
+    }
+    weeklyDeleteConfirm="";flushSave();render();
+   }},"نعم، احذف"),
+   h("button",{type:"button",class:"st",onclick:()=>{weeklyDeleteConfirm="";render()}},"إلغاء")
+  )
+ );
+}
+function taskEditPanel(t){
+ const title=h("input",{type:"text",value:t.t||"",style:"width:100%;padding:9px"});
+ const planned=h("input",{type:"date",value:t.d||"",style:"width:100%;padding:9px"});
+ const deadline=h("input",{type:"date",value:t.deadline||"",style:"width:100%;padding:9px"});
+ const qty=h("input",{type:"number",min:0,step:"any",value:t.q??"",style:"width:100%;padding:9px"});
+ return h("div",{class:"card",style:"margin:7px 0;background:var(--chip)"},
+  h("b",{},"تعديل المهمة والمواعيد"),
+  h("label",{},"اسم المهمة"),title,
+  h("label",{},"تاريخ التنفيذ المخطط"),planned,
+  h("label",{},"موعد الانتهاء النهائي"),deadline,
+  t.q!==undefined?h("div",{},h("label",{},"الكمية المطلوبة"),qty):"",
+  h("div",{class:"mut"},"تاريخ الإنجاز الفعلي يُسجّل تلقائياً عند الضغط على «إنجاز»."),
+  h("div",{class:"row",style:"margin-top:8px;gap:7px"},
+   h("button",{type:"button",class:"pri",onclick:()=>{
+    const name=title.value.trim(),day=planned.value,limit=deadline.value;
+    if(!name){alert("اكتب اسم المهمة أولاً.");return}
+    const valid=x=>!x||(/^\\d{4}-\\d{2}-\\d{2}$/.test(x)&&Number.isFinite(new Date(x+"T00:00:00").getTime()));
+    if(!valid(day)||!valid(limit)){alert("تحقق من صحة التاريخ.");return}
+    if(day&&limit&&limit<day){if(!confirm("موعد الانتهاء يسبق تاريخ التنفيذ. هل تريد المتابعة؟"))return}
+    t.t=name;t.d=day; if(limit)t.deadline=limit;else delete t.deadline;
+    if(t.q!==undefined){const n=qty.value.trim();if(n!==""&&(!Number.isFinite(+n)||+n<0)){alert("الكمية غير صحيحة.");return}if(n==="")delete t.q;else t.q=+n;}
+    const plan=(S.weeklySchedules||[]).find(x=>String(x.id)===String(t.weeklyScheduleId));
+    if(plan){const row=(plan.rows||[]).find(x=>String(x.id)===String(t.id));if(row){row.title=t.t;row.date=t.d;}}
+    taskEdit="";save();render();
+   }},"حفظ التعديلات"),
+   h("button",{type:"button",class:"st",onclick:()=>{taskEdit="";render()}},"إلغاء")
+  )
+ );
+}
 function tdRow(t,k){
  const od=t.d&&t.d<k&&!tdDone(t)&&!t.pp,dn=tdDone(t),c=chOf(t.c),rm=c&&c.u&&c.t?" — المتبقي "+Math.max(0,c.t-c.d)+" "+UN[c.u]:"",g=t.q?got(t):0,pr=t.q?Math.min(100,g/t.q*100):(t.pc||0),
  ac=t.pp?"↪ أُجّلت إلى "+t.pp.slice(5)+(t.ach?" — أنجزت: "+t.ach:" — لم تُسجَّل جلسة"):(t.fr?"↩ تكملة"+rm:"")+(t.q&&c&&c.u?(t.fr?" • ":"")+"المطلوب "+t.q+" "+UN[c.u]+" — أنجزت "+g:(t.pc&&!dn?(t.fr?" • ":"")+"أنجزت "+t.pc+"%":"")),
  subs=t.subtasks||[],subDone=subs.filter(x=>x.done).length,subPct=subs.length?Math.round(subDone/subs.length*100):0;
- const title=h("div",{style:dn?"text-decoration:line-through":""},t.t+(t.d&&t.d!=k?" • "+t.d.slice(5):"")+(od?" ⚠ متأخرة":""));
- const meta=h("div",{class:"mut"},priorityLabel(t.priority||3)+(t.repeat&&t.repeat!=="none"?" • 🔁 "+({daily:"يومي",weekly:"أسبوعي",monthly:"شهري"}[t.repeat]||"متكرر"):"")+(t.remind?" • 🔔 تذكير":"")+(subs.length?" • ☑ "+subDone+"/"+subs.length+" ("+subPct+"%)":""));
- const actions=h("div",{class:"task-actions"},t.pp?"":taskAction(dn?"✓":"○",dn?"إلغاء الإنجاز":"إنجاز",()=>completeTask(t),"done"),dn||t.pp?"":taskAction("📊","التقدم",()=>{pq=pq==t.id?"":t.id}),dn||t.pp?"":taskAction(t.d?String(parseInt(t.d.slice(8,10),10)):"—",t.d?"تأجيل • يوم "+t.d.slice(8,10):"تأجيل • بلا تاريخ",()=>{pj=pj==t.id?"":t.id},"defer"),dn||t.pp?"":taskAction("🔀","نقل",()=>{mv=mv==t.id?"":t.id}),taskAction("☷","مهام فرعية",()=>{subOpen=subOpen==t.id?"":t.id;render()}),taskAction("🗑️","حذف",()=>{snap();trs("td",t,t.t);S.td.splice(S.td.indexOf(t),1)},"danger"));
+ const deadlineLate=!!(t.deadline&&t.deadline<k&&!dn),deadlineNear=!!(t.deadline&&t.deadline>=k&&t.deadline<=dk(addD(pd(k),2))&&!dn);
+ const title=h("div",{style:dn?"text-decoration:line-through":""},t.t+(t.d&&t.d!=k?" • تنفيذ: "+t.d.slice(5):"")+(deadlineLate?" • 🔴 تجاوز موعد الانتهاء":deadlineNear?" • 🟠 يقترب موعد الانتهاء":""));
+ const meta=h("div",{class:"mut"},priorityLabel(t.priority||3)+(t.deadline?" • آخر موعد: "+t.deadline:"")+(t.ok?" • أُنجز فعلياً: "+t.ok:"")+(t.repeat&&t.repeat!=="none"?" • 🔁 "+({daily:"يومي",weekly:"أسبوعي",monthly:"شهري"}[t.repeat]||"متكرر"):"")+(t.remind?" • 🔔 تذكير":"")+(subs.length?" • ☑ "+subDone+"/"+subs.length+" ("+subPct+"%)":""));
+ const actions=h("div",{class:"task-actions"},taskAction("✏️","تعديل",()=>{taskEdit=taskEdit===t.id?"":t.id;render()}),t.pp?"":taskAction(dn?"✓":"○",dn?"إلغاء الإنجاز":"إنجاز",()=>completeTask(t),"done"),dn||t.pp?"":taskAction("📊","التقدم",()=>{pq=pq==t.id?"":t.id}),dn||t.pp?"":taskAction(t.d?String(parseInt(t.d.slice(8,10),10)):"—",t.d?"تأجيل • يوم "+t.d.slice(8,10):"تأجيل • بلا تاريخ",()=>{pj=pj==t.id?"":t.id},"defer"),dn||t.pp?"":taskAction("🔀","نقل",()=>{mv=mv==t.id?"":t.id}),taskAction("☷","مهام فرعية",()=>{subOpen=subOpen==t.id?"":t.id;render()}),taskAction("🗑️","حذف",()=>{weeklyDeleteConfirm=weeklyDeleteConfirm==="task:"+String(t.id)?"":"task:"+String(t.id)},"danger"));
  const row=h("div",{class:"row",style:"align-items:flex-start"},h("span",{style:"flex:1;min-width:0"},title,meta,ac?h("div",{class:"mut"},ac):"",pr>0&&!dn&&!t.pp?h("div",{class:"pbar",style:"width:100%;max-width:180px"},h("i",{style:"width:"+pr+"%"})):""),actions);
- return [row,subOpen===t.id?taskSubPanel(t):"",pq==t.id&&!t.pp&&!dn?pqPanel(t):"",pj==t.id&&!t.pp?pjPanel(t):"",mv==t.id&&!t.pp?mvPanel(t):""];
+ const deletePanel=weeklyDeleteConfirm==="task:"+String(t.id)?weeklySessionDeletePanel(t):"";
+ return [row,deletePanel,taskEdit===t.id?taskEditPanel(t):"",weeklyTaskEdit===t.id?weeklyTaskEditPanel(t):"",subOpen===t.id?taskSubPanel(t):"",pq==t.id&&!t.pp&&!dn?pqPanel(t):"",pj==t.id&&!t.pp?pjPanel(t):"",mv==t.id&&!t.pp?mvPanel(t):""];
 }
 function taskQuickOverview(T,k){
- const active=T.filter(t=>!tdDone(t)&&!t.pp),late=active.filter(t=>t.d&&t.d<k),today=active.filter(t=>t.d===k),urgent=active.filter(t=>(+t.priority||3)<=2),unplanned=active.filter(t=>!t.d);
+ const active=T.filter(t=>!tdDone(t)&&!t.pp),late=active.filter(t=>(t.deadline||t.d)&&(t.deadline||t.d)<k),today=active.filter(t=>(t.deadline||t.d)==k),urgent=active.filter(t=>(+t.priority||3)<=2),unplanned=active.filter(t=>!t.d);
  const item=(n,label,filter)=>h("button",{class:"kpi",type:"button",style:"border:0;text-align:center;cursor:pointer;background:var(--chip)",onclick:()=>{taskFilter=filter;view="t";render();requestAnimationFrame(()=>{const target=document.getElementById("task-results");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});})}},h("b",{},String(n)),h("span",{},label));
  return h("div",{class:"card"},h("div",{class:"row"},h("h2",{},"📌 نظرة سريعة على المهام"),h("span",{class:"mut"},active.length+" مفتوحة")),h("div",{class:"grid"},item(late.length,"متأخرة","late"),item(today.length,"مستحقة اليوم","today"),item(urgent.length,"عالية الأولوية","urgent"),item(unplanned.length,"بلا تاريخ","unplanned")),h("div",{class:"mut",style:"margin-top:7px"},"اضغط على أي رقم لعرض المهام المطابقة مباشرةً."));
 }
@@ -346,6 +446,8 @@ function todoView(){
  tf.st?[subSel(tf.s,v=>{tf.s=v;tf.c="";render()}),sp(),chSel(tf.s,tf.c,v=>{tf.c=v;render()}),sp(),qtyRow()]:"",
  h("div",{class:"row"},h("label",{},"الأولوية"),prSel),h("div",{class:"row"},h("label",{},"التكرار"),repSel),
  h("div",{class:"row"},h("label",{},"تذكير (اختياري)"),h("input",{type:"datetime-local",value:taskOpts.remind,onchange:e=>taskOpts.remind=e.target.value})),
+ h("div",{class:"row"},h("label",{},"موعد الانتهاء النهائي (اختياري)"),h("input",{type:"date",value:taskOpts.deadline||"",onchange:e=>taskOpts.deadline=e.target.value})),
+ h("div",{class:"mut"},"تاريخ المهمة هو يوم تنفيذها، وموعد الانتهاء هو آخر يوم مسموح لإنجازها."),
  h("button",{class:"pri",style:"width:100%",onclick:()=>addTask(k,tm)},"إضافة")),
  smartFilters(),
  taskReminderCard(),
@@ -462,6 +564,24 @@ function taskDoneDate(t){
  return rows.length?rows[0].k:"";
 }
 const tdDone=t=>!!taskDoneDate(t);
+// أنشئ مهمة تذكير مستقلة لكل موعد مادة أو فصل، دون ربطها بالتوزيع الذكي.
+function syncDeadlineTasks(){
+ S.td=Array.isArray(S.td)?S.td:[];
+ const wanted=new Map();
+ (S.subs||[]).filter(x=>!x.arch&&x.ex).forEach(x=>wanted.set("subject:"+String(x.id),{date:x.ex,title:"موعد انتهاء الكورس: "+x.n}));
+ (S.chs||[]).filter(x=>!x.arch&&x.ex).forEach(x=>wanted.set("chapter:"+String(x.id),{date:x.ex,title:"موعد انتهاء الفصل: "+subN(x.sub)+" — "+x.n}));
+ // احذف التذكيرات المفتوحة التي أزيل موعدها، ولا تمس المهام التي أنجزها المستخدم.
+ S.td=S.td.filter(t=>!t.deadlineReminderKey||wanted.has(String(t.deadlineReminderKey))||tdDone(t));
+ wanted.forEach((item,key)=>{
+  let t=S.td.find(x=>x&&String(x.deadlineReminderKey)===key);
+  if(!t){
+   t={id:uid(),t:item.title,d:item.date,deadline:item.date,priority:1,repeat:"none",remind:item.date+"T09:00",subtasks:[],kanban:"todo",deadlineReminderKey:key,deadlineAutoReminder:true};
+   S.td.push(t);
+  }else if(!tdDone(t)){
+   t.t=item.title;t.d=item.date;t.deadline=item.date;t.remind=item.date+"T09:00";
+  }
+ });
+}
 function sg(y,g,v){y.gv=y.gv||{};if(v>0)y.gv[g.id]=v;else delete y.gv[g.id]}
 function goalCard(k,e,up){const G=(S.gl||[]).filter(g=>(g.n||"").trim()&&Number(g.t)>0);return G.length?h("div",{class:"card"},h("h2",{},"🎯 أهدافي"),G.map(g=>{const v=(e.gv||{})[g.id]||0;return h("div",{style:"margin-bottom:10px"},h("div",{class:"row",style:"padding:0"},h("span",{},g.n+" ("+g.t+" "+g.u+")"),h("div",{class:"step"},h("button",{onclick:()=>up(y=>sg(y,g,Math.max(0,v-gs(g))))},"−"),h("input",{class:"n",type:"number",min:0,step:"any",value:v||"",placeholder:"0",onchange:ev=>up(y=>sg(y,g,Math.max(0,+ev.target.value||0)))}),h("button",{onclick:()=>up(y=>sg(y,g,v+gs(g)))},"+"))),h("div",{class:"pbar"},h("i",{style:"width:"+Math.min(100,v/g.t*100)+"%"})))})):""}
 function goalSet(){const G=S.gl||[],count=goalCountDraft==null?(Number.isFinite(+S.goalCount)?+S.goalCount:G.length):goalCountDraft;return h("div",{class:"card"},h("h2",{},"🎯 أهدافي الإضافية"),h("div",{class:"mut",style:"margin-bottom:8px"},"حدد عدد الأهداف الإضافية التي تريد إعدادها. يمكنك تغيير العدد لاحقاً من هنا. الأهداف الأساسية (الدراسة والرياضة والقرآن) تُدار بشكل مستقل من بطاقة الأهداف."),h("div",{class:"row"},h("span",{},"عدد الأهداف الإضافية"),h("input",{class:"n",type:"number",min:0,max:30,step:1,value:count,onchange:e=>{goalCountDraft=Math.max(0,Math.min(30,Math.floor(+e.target.value||0)))}}),h("button",{class:"st s3",onclick:()=>{const n=Math.max(0,Math.min(30,Math.floor(goalCountDraft==null?count:goalCountDraft)));S.gl=S.gl||[];while(S.gl.length<n)S.gl.push({id:uid(),n:"",u:"مرة",t:1});while(S.gl.length>n){const g=S.gl.pop();trs("gl",g,(g.n||"هدف غير مسمى"))}S.goalCount=n;goalCountDraft=null;save();render()}},"تطبيق العدد")),h("div",{class:"mut"},"يمكنك إنشاء حتى 30 هدفاً إضافياً. خفض العدد ينقل الأهداف الزائدة إلى سلة المحذوفات بدلاً من حذفها نهائياً."),G.map((g,i)=>h("div",{class:"row"},h("span",{class:"mut"},"هدف "+(i+1)),h("input",{value:g.n||"",placeholder:"اسم الهدف (مثال: القراءة)",style:"width:42%",onchange:e=>{g.n=e.target.value.trim();save();render()}}),h("input",{class:"n",type:"number",min:0,step:"any",value:g.t??1,onchange:e=>{g.t=Math.max(0,+e.target.value||0);save();render()}}),h("button",{class:"st "+(Number(g.t??1)>0?"s3":"s0"),onclick:()=>{g.t=0;save();render()}},"إيقاف"),h("input",{value:g.u||"مرة",placeholder:"الوحدة",style:"width:20%",onchange:e=>{g.u=e.target.value.trim()||"مرة";save();render()}}),dB("g"+g.id,()=>{trs("gl",g,g.n||"هدف غير مسمى");S.gl.splice(S.gl.indexOf(g),1);S.goalCount=S.gl.length;save();render()}))),h("div",{class:"mut",style:"margin-top:8px"},"اكتب أسماء الأهداف ووحداتها وأهدافها اليومية في الخانات أعلاه. تظهر الأهداف بعد تسميتها في متابعة اليوم والإحصاءات."))}
@@ -512,7 +632,7 @@ function completeTask(t){
   if(t.repeat==="weekly")next.setDate(next.getDate()+7);
   if(t.repeat==="monthly")next.setMonth(next.getMonth()+1);
   const dayShift=Math.round((pd(dk(next))-pd(t.d||t.ok))/86400000),remindAt=t.remind?new Date(t.remind):null;if(remindAt&&Number.isFinite(remindAt.getTime()))remindAt.setDate(remindAt.getDate()+dayShift);
-  const clone={...t,id:uid(),d:dk(next),ok:"",reopen:false,generatedBy:t.id,reminded:0,remind:remindAt?new Date(remindAt.getTime()-remindAt.getTimezoneOffset()*60000).toISOString().slice(0,16):"",pp:"",fr:t.id,subtasks:(t.subtasks||[]).map(x=>({...x,done:false}))};
+  const clone={...t,id:uid(),d:dk(next),deadline:t.deadline?dk(addD(pd(t.deadline),dayShift)):"",ok:"",reopen:false,generatedBy:t.id,reminded:0,remind:remindAt?new Date(remindAt.getTime()-remindAt.getTimezoneOffset()*60000).toISOString().slice(0,16):"",pp:"",fr:t.id,subtasks:(t.subtasks||[]).map(x=>({...x,done:false}))};
   S.td.push(clone);
  }
 }
@@ -643,10 +763,10 @@ async function enableTaskNotifications(){
 }
 function addTask(k,tm_){S.td=S.td||[];const c=tf.st?chOf(tf.c):null,base=tf.k=="t"?k:tf.k=="m"?tm_:tf.k=="d"?tf.d:"";let ti=tf.t.trim();if(tf.st&&!ti)ti="دراسة: "+subN(tf.s)+(c?" • "+c.n:"");if(!ti)return;
 const prior=(S.td||[]).find(x=>tdDone(x)&&String(x.t||"").trim().toLocaleLowerCase()===ti.toLocaleLowerCase());let reviewOf="";if(prior){if(!confirm("هذه المهمة منتهية سابقاً. هل تريد إضافتها مرة أخرى للمراجعة؟"))return;reviewOf=prior.id;ti+=" — مراجعة";}
-const mk=(d,q,a,b)=>({id:uid(),t:ti+" — "+UN[c.u]+" "+a+(b>a?"–"+b:""),d,s:tf.s,c:tf.c,q,from:a,to:b,ok:"",reviewOf,priority:+taskOpts.priority||3,repeat:taskOpts.repeat||"none",remind:taskOpts.remind||"",subtasks:[],kanban:"todo"});
+const mk=(d,q,a,b)=>({id:uid(),t:ti+" — "+UN[c.u]+" "+a+(b>a?"–"+b:""),d,s:tf.s,c:tf.c,q,from:a,to:b,ok:"",reviewOf,priority:+taskOpts.priority||3,repeat:taskOpts.repeat||"none",remind:taskOpts.remind||"",deadline:taskOpts.deadline||"",subtasks:[],kanban:"todo"});
 if(c&&c.u&&c.t&&tf.q>0){let a=c.d+1,left=Math.max(0,c.t-c.d);if(!tf.sp){const q=Math.min(tf.q,left);if(q>0)S.td.push(mk(base,q,a,a+q-1))}else{const d0=pd(base||k);let n=0;while(left>0&&n<90){const q=Math.min(tf.q,left);S.td.push(mk(dk(addD(d0,n)),q,a,a+q-1));a+=q;left-=q;n++}}}
-else S.td.push({id:uid(),t:ti,d:base,s:tf.st?tf.s:"",c:tf.st?tf.c:"",ok:"",reviewOf,priority:+taskOpts.priority||3,repeat:taskOpts.repeat||"none",remind:taskOpts.remind||"",subtasks:[],kanban:"todo"});
-tf.t="";tf.q=0;taskOpts={priority:3,repeat:"none",remind:""};save();render()}
+else S.td.push({id:uid(),t:ti,d:base,s:tf.st?tf.s:"",c:tf.st?tf.c:"",ok:"",reviewOf,priority:+taskOpts.priority||3,repeat:taskOpts.repeat||"none",remind:taskOpts.remind||"",deadline:taskOpts.deadline||"",subtasks:[],kanban:"todo"});
+tf.t="";tf.q=0;taskOpts={priority:3,repeat:"none",remind:"",deadline:""};save();render()}
 const on=x=>!(S.off||{})[x],tgl=x=>{S.off=S.off||{};S.off[x]=S.off[x]?0:1};
 const goalName=x=>((S.goalNames||{})[x]||(x==="s"?"الدراسة":"الرياضة"));
 function goalsToday(k,e){const R=[],bar=(t,v,g,u)=>R.push(h("div",{style:"margin-bottom:10px"},h("div",{class:"row",style:"padding:0"},h("span",{},t),h("b",{style:v>=g?"color:var(--ok)":""},v+" / "+g+(u?" "+u:"")+(v>=g?" ✓":""))),h("div",{class:"pbar"},h("i",{style:"width:"+Math.min(100,g?v/g*100:0)+"%"}))));
@@ -703,7 +823,9 @@ function pomoSetPhase(phase){const p=pomoState();p.running=false;p.endAt=0;p.pha
 function pomoSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=window.__pomoAudio||(window.__pomoAudio=new AC());a.resume();[0,.28,.56].forEach((delay,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=i===1?880:660;g.gain.setValueAtTime(.0001,a.currentTime+delay);g.gain.exponentialRampToValueAtTime(.16,a.currentTime+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+delay+.22);o.connect(g);g.connect(a.destination);o.start(a.currentTime+delay);o.stop(a.currentTime+delay+.24)})}catch(e){console.warn("Pomodoro sound unavailable",e)}}
 async function pomoNotify(title,body){try{if("Notification" in window&&Notification.permission==="granted"){if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,tag:"prod-pomodoro-"+Date.now(),icon:"icon-192.png",vibrate:[250,120,250]})}else new Notification(title,{body})}}catch(e){console.warn("Pomodoro notification unavailable",e)}}
 function pomoFinish(){const p=pomoState();if(!p.running||pomoLeft(p)>0)return;p.running=false;p.endAt=0;p.remaining=0;let title,body;if(p.phase==="focus"){
- p.completed=(+p.completed||0)+1;const long=p.completed%p.longEvery===0;p.phase=long?"long":"break";p.remaining=pomoDuration(p);title="انتهت جلسة التركيز 🍅";body=long?"أحسنت! حان وقت الاستراحة الطويلة.":"أحسنت! حان وقت استراحة قصيرة.";
+ p.completed=(+p.completed||0)+1;const linkedChapter=chOf(p.c),linkedSubject=linkedChapter&&S.subs.find(x=>String(x.id)===String(linkedChapter.sub));
+ if(linkedChapter&&linkedSubject&&!linkedChapter.arch&&!linkedSubject.arch){addS(dk(new Date()),linkedSubject.id,linkedChapter.id,p.focusMin,0);body="تم تسجيل "+p.focusMin+" دقيقة في فصل: "+linkedChapter.n+". ";}else{body="";}
+ const long=p.completed%p.longEvery===0;p.phase=long?"long":"break";p.remaining=pomoDuration(p);title="انتهت جلسة التركيز 🍅";body+=(long?"أحسنت! حان وقت الاستراحة الطويلة.":"أحسنت! حان وقت استراحة قصيرة.");
  }else{p.phase="focus";p.remaining=pomoDuration(p);title="انتهت الاستراحة ☀️";body="حان وقت العودة إلى التركيز."}
  save();pomoPaint();if(p.vibrate&&navigator.vibrate){try{navigator.vibrate([250,120,250,120,450])}catch(e){}}
  if(p.sound)pomoSound();pomoNotify(title,body);
@@ -712,8 +834,11 @@ function pomoFinish(){const p=pomoState();if(!p.running||pomoLeft(p)>0)return;p.
 function pomoTick(){const p=pomoState();if(p.running&&pomoLeft(p)<=0)pomoFinish();else if(p.running)pomoPaint()}
 function pomoPaint(){const p=pomoState(),clock=$("#pomo-clock"),state=$("#pomo-state"),bar=$("#pomo-bar"),start=$("#pomo-start");if(clock)clock.textContent=pomoFmt(pomoLeft(p));if(state)state.textContent=(p.phase==="focus"?"🎯 وقت التركيز":p.phase==="long"?"🌿 استراحة طويلة":"☕ استراحة قصيرة")+" • جلسات مكتملة: "+(p.completed||0);if(bar){const total=pomoDuration(p);bar.style.width=(Math.max(0,Math.min(100,(1-pomoLeft(p)/total)*100)))+"%"}if(start)start.textContent=p.running?"⏸ إيقاف مؤقت":"▶ بدء"}
 function pomoCard(){const p=pomoState(),num=(v,fn)=>h("input",{class:"n",type:"number",min:1,max:180,value:v,onchange:e=>{const n=Math.max(1,Math.min(180,Math.floor(+e.target.value||1)));fn(n);if(!p.running){p.remaining=pomoDuration(p);save();pomoPaint()}}});
+ const chapters=(S.chs||[]).filter(c=>!c.arch&&S.subs.some(x=>String(x.id)===String(c.sub)&&!x.arch));
+ if(p.c&&!chapters.some(c=>String(c.id)===String(p.c)))p.c="";
+ const chapterPicker=h("select",{style:"width:100%;margin:6px 0",onchange:e=>{p.c=e.target.value;save();render()}},h("option",{value:""},"بدون ربط بفصل"),...chapters.map(c=>{const sub=S.subs.find(x=>String(x.id)===String(c.sub));return h("option",{value:c.id},sub.n+" • "+c.n)}));chapterPicker.value=p.c||"";chapterPicker.disabled=!!p.running;
  return h("div",{class:"card"},h("div",{class:"row",style:"padding-top:0"},h("h2",{},"🍅 مؤقّت بومودورو"),h("span",{class:"mut"},"تركيز واستراحات")),
- h("div",{class:"seg"},[["focus","تركيز"],["break","استراحة"],["long","طويلة"]].map(([k,n])=>h("button",{class:p.phase===k?"on":"",onclick:()=>pomoSetPhase(k)},n))),
+ h("div",{class:"mut",style:"margin:5px 0 2px"},"الفصل المرتبط بجلسة التركيز"),chapterPicker,
  h("div",{id:"pomo-clock",style:"font-size:54px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25;margin:8px 0"},pomoFmt(pomoLeft(p))),
  h("div",{class:"pbar",style:"height:10px;margin:8px 0"},h("i",{id:"pomo-bar",style:"width:"+Math.max(0,Math.min(100,(1-pomoLeft(p)/pomoDuration(p))*100))+"%"})),
  h("div",{id:"pomo-state",class:"mut",style:"text-align:center;margin:8px 0"},(p.phase==="focus"?"🎯 وقت التركيز":p.phase==="long"?"🌿 استراحة طويلة":"☕ استراحة قصيرة")+" • جلسات مكتملة: "+(p.completed||0)),
@@ -726,7 +851,7 @@ function pomoCard(){const p=pomoState(),num=(v,fn)=>h("input",{class:"n",type:"n
  h("div",{class:"row"},h("span",{},"🔊 صوت عند انتهاء الجلسة"),h("button",{class:"st "+(p.sound?"s3":"s0"),onclick:()=>{p.sound=!p.sound;save();render()}},p.sound?"مفعّل":"متوقف")),
  h("div",{class:"row"},h("span",{},"📳 اهتزاز عند انتهاء الجلسة"),h("button",{class:"st "+(p.vibrate?"s3":"s0"),onclick:()=>{p.vibrate=!p.vibrate;save();render()}},p.vibrate?"مفعّل":"متوقف")),
  h("div",{class:"mut",style:"margin-top:6px"},"الاهتزاز يعتمد على دعم الجهاز والمتصفح؛ غالباً لا تدعم Safari على iPhone اهتزاز صفحات الويب. اسمح بالإشعارات من قسم التذكيرات لتلقي تنبيه مرئي.")),
- h("div",{class:"mut",style:"margin-top:8px"},"ينتقل المؤقّت تلقائياً إلى نوع الجلسة التالية، لكن عليك الضغط على بدء لبدئها."));
+ h("div",{class:"mut",style:"margin-top:8px"},"عند اكتمال جلسة التركيز، تُسجّل مدتها تلقائياً في سجل دراسة الفصل المحدد. لا تُسجّل الاستراحات، ولا تُضاف كمية إنجاز للفصل. ينتقل المؤقّت تلقائياً إلى نوع الجلسة التالية، لكن عليك الضغط على بدء لبدئها."));
 }
 
 function dayView(){const k=dk(cur),e=S.days[k]||{ss:[],p:0,h:{},n:""},sc=score(e,k),up=f=>{f(ent(k));save();render()},fs=S.subs.find(x=>!x.arch);
@@ -884,6 +1009,54 @@ function kanbanView(){
  const card=t=>h('div',{class:'kanban-task'},h('b',{},t.t),h('div',{class:'mut'},(t.d||'بلا موعد')+' • '+priorityLabel(t.priority||3)),(t.subtasks||[]).length?h('div',{class:'mut'},'المهام الفرعية: '+t.subtasks.filter(x=>x.done).length+'/'+t.subtasks.length):'',h('div',{class:'kanban-actions'},!tdDone(t)?h('button',{onclick:()=>{t.kanban=t.kanban==='doing'?'todo':'doing';save();render()}},t.kanban==='doing'?'إلى البداية':'بدء'):h('button',{onclick:()=>{t.ok='';t.kanban='todo';save();render()}},'إعادة فتح'),!tdDone(t)?h('button',{onclick:()=>{completeTask(t);save();render()}},'إنجاز'):'',h('button',{onclick:()=>{subOpen=t.id;view='t';render();scrollTo(0,0)}},'تفاصيل')));
  return h('div',{},h('div',{class:'card'},h('h2',{},'🗂️ لوحة Kanban'),h('div',{class:'mut'},'انقل المهام بين «للبدء» و«قيد التنفيذ»، وأكملها عند الانتهاء. حالة اللوحة محفوظة مع بياناتك.'),h('div',{class:'kanban-grid'},cols.map(([id,title,list])=>h('div',{class:'kanban-col'},h('h3',{},title+' ('+list.length+')'),list.length?list.map(card):h('div',{class:'mut'},'لا توجد مهام'))))));
 }
+function createWeeklySubjectSchedule(){
+ const status=msgText=>{weeklyDistributionNotice=msgText;const el=document.getElementById('weekly-schedule-status');if(el)el.textContent=msgText;};
+ try{
+  // اقرأ من حالة الواجهة مباشرة؛ لا تعتمد على إعادة العثور على عناصر DOM بعد الضغط.
+  const opts=weeklyDistributionOpts||{};
+  const subjectId=String(opts.subject??'');
+  const target=opts.target==='chapter'?'chapter':'subject';
+  const unit=opts.unit==='chapter'?'chapter':'lecture';
+  const count=Number(opts.count),perWeek=Number(opts.perWeek);
+  const start=String(opts.start||dk(new Date()));
+  const sub=(S.subs||[]).find(x=>!x.arch&&String(x.id)===subjectId);
+  if(!sub){status('لم يتم إنشاء الجدول: اختر كورساً/مادة نشطة أولاً.');return false;}
+  let chapter=null;
+  if(target==='chapter'){
+   chapter=(S.chs||[]).find(c=>!c.arch&&String(c.id)===String(opts.chapter)&&String(c.sub)===String(sub.id));
+   if(!chapter){status('لم يتم إنشاء الجدول: اختر فصلاً تابعاً للكورس المحدد.');return false;}
+  }
+  if(!Number.isInteger(count)||count<1||count>200){status('لم يتم إنشاء الجدول: العدد الإجمالي يجب أن يكون عدداً صحيحاً من 1 إلى 200.');return false;}
+  if(!Number.isInteger(perWeek)||perWeek<1||perWeek>21){status('لم يتم إنشاء الجدول: عدد الجلسات في الأسبوع يجب أن يكون من 1 إلى 21.');return false;}
+  const today=dk(new Date()),parts=start.split('-').map(Number);
+  const startDate=parts.length===3?new Date(parts[0],parts[1]-1,parts[2]):new Date(NaN);
+  if(!Number.isFinite(startDate.getTime())||dk(startDate)!==start||start<today){status('لم يتم إنشاء الجدول: اختر تاريخ بداية صحيحاً من اليوم أو بعده.');return false;}
+  const rawQty=String(opts.quantity??'');
+  const qty=rawQty.trim()===''?null:Number(rawQty);
+  if(qty!==null&&(!Number.isFinite(qty)||qty<0)){status('كمية كل جلسة يجب أن تكون صفراً أو أكبر، أو اتركها فارغة.');return false;}
+  const scheduleId='ws-'+uid(),created=[],targetName=chapter?chapter.n:sub.n,itemLabel=unit==='lecture'?'محاضرة':'جلسة دراسة';
+  for(let i=0;i<count;i++){
+   const week=Math.floor(i/perWeek),slot=i%perWeek;
+   const offset=week*7+Math.floor(slot*7/perWeek),date=dk(addD(startDate,offset));
+   const task={id:uid(),t:targetName+' • '+itemLabel+' '+(i+1)+' من '+count,d:date,s:sub.id,c:chapter?chapter.id:'',ok:'',priority:3,repeat:'none',remind:'',subtasks:[],weeklySubjectPlan:true,planType:'weekly-subject',weeklyScheduleId:scheduleId,kanban:'todo'};
+   if(qty!==null&&qty>0)task.q=qty;
+   created.push(task);
+  }
+  const previousTasks=Array.isArray(S.td)?S.td:[];
+  const previousSchedules=Array.isArray(S.weeklySchedules)?S.weeklySchedules:[];
+  const schedule={id:scheduleId,subjectId:sub.id,subjectName:sub.n,target,chapterId:chapter?chapter.id:null,chapterName:chapter?chapter.n:null,unit,count,perWeek,quantity:qty,start,createdAt:Date.now(),taskIds:created.map(t=>t.id),rows:created.map(t=>({id:t.id,date:t.d,title:t.t}))};
+  S.td=previousTasks;S.weeklySchedules=previousSchedules;
+  S.td.push(...created);S.weeklySchedules.push(schedule);
+  if(!writeLocal()){
+   S.td.splice(Math.max(0,S.td.length-created.length),created.length);
+   S.weeklySchedules.splice(Math.max(0,S.weeklySchedules.length-1),1);
+   status('تعذّر حفظ الجدول على هذا الجهاز. لم تُحذف أي بيانات سابقة؛ تحقق من مساحة التخزين.');return false;
+  }
+  status('✓ تم إنشاء الجدول وحفظه: '+count+' '+itemLabel+(chapter?' للفصل «'+chapter.n+'»':' للمادة «'+sub.n+'»')+'.');
+  render();
+  return true;
+ }catch(err){console.error('Weekly schedule creation failed:',err);status('حدث خطأ أثناء إنشاء الجدول: '+String(err&&err.message||err));return false;}
+}
 function showSmartPlanStatus(message,isError=false,action=null){
  const el=document.getElementById('smart-plan-status');
  if(el){el.textContent=message;el.style.display='block';el.style.color=isError?'#a32626':'var(--ok)';
@@ -909,30 +1082,22 @@ function isSmartDistributionPaused(c,sub){
 }
 function buildSmartStudyPlan(useMinimum=false){
  try{
-  const today=dk(new Date()),made=[];let shortfall=0,autoAdvanced=false;
+  const today=dk(new Date()),made=[];let shortfall=0;
   S.td=S.td||[];
-  const selectedIds=new Set((S.smartDistributionChapters||[]).map(String));
-  if(!selectedIds.size){showSmartPlanStatus("اختر فصلاً واحداً على الأقل من قائمة «الفصول التي أريد توزيعها» قبل إنشاء الخطة. الفصول الأخرى ستبقى ظاهرة دون أن تدخل في التوزيع.",true);return;}
-  // إذا اكتمل الفصل المحدد، انتقل تلقائياً إلى الفصل التالي غير المكتمل في المادة نفسها.
-  const currentScope=String(smartOpts.scope||'all');
-  if(currentScope.startsWith('chapter:')){
-   const currentId=currentScope.slice(8);
-   const current=(S.chs||[]).find(c=>String(c.id)===currentId&&!c.arch);
-   if(current&&(+current.t||0)>0&&(+current.d||0)>=(+current.t||0)){
-    const next=(S.chs||[]).find(c=>!c.arch&&String(c.sub)===String(current.sub)&&c.u&&(+c.t||0)>(+c.d||0)&&!isSmartDistributionPaused(c,(S.subs||[]).find(x=>String(x.id)===String(c.sub))));
-    if(next){smartOpts.scope='chapter:'+String(next.id);autoAdvanced=true;}
-   }
+  let selectedIds=new Set((S.smartDistributionChapters||[]).map(String));
+  if(!selectedIds.size){
+   const defaults=(S.chs||[]).filter(c=>!c.arch&&c.u&&(+c.t||0)>(+c.d||0)&&((S.subs||[]).some(x=>!x.arch&&String(x.id)===String(c.sub))));
+   if(defaults.length){S.smartDistributionChapters=defaults.map(c=>String(c.id));selectedIds=new Set(S.smartDistributionChapters);}
+   else{showSmartPlanStatus('لا توجد فصول جاهزة للتوزيع. أضف فصلاً إلى كورس وحدد وحدة القياس والكمية الإجمالية أولاً.',true);return;}
   }
   const chapters=(S.chs||[]).map(c=>({c,sub:(S.subs||[]).find(x=>String(x.id)===String(c.sub))}))
-   .filter(({c,sub})=>!c.arch&&c.st!==2&&!isSmartDistributionPaused(c,sub)&&c.u&&(+c.t||0)>(+c.d||0)&&sub)
+   .filter(({c,sub})=>!c.arch&&!isSmartDistributionPaused(c,sub)&&c.u&&(+c.t||0)>(+c.d||0)&&sub)
    .filter(({c})=>smartOpts.range!=="exam"||(c.ex&&c.ex>=today))
-   .filter(({c})=>selectedIds.has(String(c.id)))
-   .filter(({c})=>String(smartOpts.scope||"all").startsWith("chapter:")?String(c.id)===String(smartOpts.scope).slice(8):(smartOpts.scope==="all"||String(c.sub)===String(smartOpts.scope)));
+   .filter(({c})=>selectedIds.has(String(c.id)));
   if(!chapters.length){
    const scoped=(S.chs||[]).map(c=>({c,sub:(S.subs||[]).find(x=>String(x.id)===String(c.sub))}))
-    .filter(({c,sub})=>!c.arch&&c.st!==2&&sub&&c.u&&(+c.t||0)>0&&!isSmartDistributionPaused(c,sub))
-    .filter(({c})=>selectedIds.has(String(c.id)))
-    .filter(({c})=>String(smartOpts.scope||"all").startsWith("chapter:")?String(c.id)===String(smartOpts.scope).slice(8):(smartOpts.scope==="all"||String(c.sub)===String(smartOpts.scope)));
+    .filter(({c,sub})=>!c.arch&&sub&&c.u&&(+c.t||0)>0&&!isSmartDistributionPaused(c,sub))
+    .filter(({c})=>selectedIds.has(String(c.id)));
    const completed=scoped.length>0&&scoped.every(({c})=>(+c.d||0)>=(+c.t||0));
    if(completed){showSmartPlanStatus('🎉 هذا الفصل مكتمل بالفعل! لا توجد كمية متبقية تحتاج إلى توزيع.',false);render();return;}
    const rawScoped=(S.chs||[]).filter(c=>!c.arch&&selectedIds.has(String(c.id)));
@@ -1000,7 +1165,7 @@ function buildSmartStudyPlan(useMinimum=false){
     made.push(date);
    });
   });
-  if(made.length){save();render();showSmartPlanStatus((autoAdvanced?'اكتمل الهدف السابق؛ تم الانتقال تلقائياً إلى الفصل التالي. ':'')+'تم إنشاء '+made.length+' مهمة. '+(shortfall>0?'الكميات المحددة لا تكفي؛ بقيت '+shortfall+' وحدة غير موزعة. يمكنك استخدام الحد الأدنى اللازم لإكمال الكمية قبل موعد الانتهاء.':(useMinimum?'تم إكمال الكمية باستخدام الحد الأدنى الإضافي اللازم يومياً.':'تم توزيع كامل الكمية وفق الكميات اليومية التي حددتها.')),false,shortfall>0?{label:'استخدم الحد الأدنى اللازم لإكمال المنهج',run:()=>buildSmartStudyPlan(true)}:null);}
+  if(made.length){flushSave();render();showSmartPlanStatus('تم إنشاء '+made.length+' مهمة. '+(shortfall>0?'الكميات المحددة لا تكفي؛ بقيت '+shortfall+' وحدة غير موزعة. يمكنك استخدام الحد الأدنى اللازم لإكمال الكمية قبل موعد الانتهاء.':(useMinimum?'تم إكمال الكمية باستخدام الحد الأدنى الإضافي اللازم يومياً.':'تم توزيع كامل الكمية وفق الكميات اليومية التي حددتها.')),false,shortfall>0?{label:'استخدم الحد الأدنى اللازم لإكمال المنهج',run:()=>buildSmartStudyPlan(true)}:null);}
   else showSmartPlanStatus('لم تُنشأ مهام جديدة: الكمية المتبقية قد تكون موزعة بالفعل أو لا توجد أيام متاحة ضمن المدة المختارة.',true);
  }catch(err){
   console.error('Smart plan creation error:',err);
@@ -1012,24 +1177,57 @@ function smartDistributionView(){
  const subjects=(S.subs||[]).filter(x=>!x.arch);
  const selectedDistributionIds=new Set((S.smartDistributionChapters||[]).map(String));
  const editableChapters=(S.chs||[]).map(c=>({c,sub:(S.subs||[]).find(x=>String(x.id)===String(c.sub))}))
-  .filter(({c,sub})=>!c.arch&&selectedDistributionIds.has(String(c.id))&&c.u&&(+c.t||0)>(+c.d||0)&&sub&&(String(smartOpts.scope||"all").startsWith("chapter:")?String(c.id)===String(smartOpts.scope).slice(8):(smartOpts.scope==="all"||String(c.sub)===String(smartOpts.scope))));
+  .filter(({c,sub})=>!c.arch&&selectedDistributionIds.has(String(c.id))&&c.u&&(+c.t||0)>(+c.d||0)&&sub);
  const chapters=editableChapters.filter(({c})=>c.ex&&c.ex>=today)
   .sort((a,b)=>String(a.c.ex).localeCompare(String(b.c.ex)));
  const field=(label,control)=>h('div',{class:'row',style:'align-items:center;gap:10px;margin:9px 0'},h('label',{style:'flex:1'},label),h('div',{style:'flex:1'},control));
  const select=(value,items,onchange)=>h('select',{style:'width:100%;padding:9px;border-radius:8px',value:value,onchange:onchange},items.map(([v,t])=>h('option',{value:v,...(value===v?{selected:''}:{})},t)));
  const availableDistributionChapters=(S.chs||[]).filter(c=>!c.arch);
  const chosenDistributionChapters=availableDistributionChapters.filter(c=>selectedDistributionIds.has(String(c.id)));
- const selectionLabel=chosenDistributionChapters.length?chosenDistributionChapters.length+' فصل محدد — '+chosenDistributionChapters.slice(0,2).map(c=>c.n).join('، ')+(chosenDistributionChapters.length>2?'…':''):'اختر المواد والفصول';
- const selectionMenu=availableDistributionChapters.length?h('details',{class:'distribution-picker',style:'position:relative;width:100%;margin-top:12px'},
-  h('summary',{style:'list-style:none;cursor:pointer;padding:13px 15px;border:1px solid var(--bd);border-radius:12px;background:var(--in,#eaf2f3);display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600'},h('span',{},selectionLabel),h('span',{},'▾')),
-  h('div',{style:'margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);max-height:310px;overflow:auto'},
-   ...availableDistributionChapters.map(c=>{const sub=(S.subs||[]).find(x=>String(x.id)===String(c.sub));const checked=selectedDistributionIds.has(String(c.id));const status=!c.u||!(+c.t>0)?' — يحتاج تحديد الوحدة والكمية':(+c.d||0)>=(+c.t||0)?' — مكتمل':'';return h('button',{type:'button',class:'row',style:'width:100%;text-align:right;justify-content:space-between;gap:10px;padding:11px 8px;border:0;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer',onclick:e=>{e.preventDefault();const ids=new Set((S.smartDistributionChapters||[]).map(String));if(ids.has(String(c.id)))ids.delete(String(c.id));else ids.add(String(c.id));S.smartDistributionChapters=[...ids];flushSave();render()}},h('span',{},(sub?sub.n+' • ':'')+c.n+status),h('span',{style:'font-size:18px;color:var(--ac);font-weight:700'},checked?'✓':'＋'));})
-  )):h('div',{class:'mut'},'لا توجد فصول بعد. أضفها من صفحة الفصول.');
- const selectionCard=h('div',{class:'card'},h('h2',{},'المواد والفصول التي أريد توزيعها'),h('div',{class:'mut'},'اختر المواد والفصول من القائمة المنسدلة. العناصر غير المختارة تبقى محفوظة في قسم الفصول ولا تظهر مهامها أو متابعة خطتها في التوزيع.'),selectionMenu,h('div',{class:'mut',style:'margin-top:8px'},'الفصول المختارة: '+chosenDistributionChapters.length));
- const optionsCard=h('div',{class:'card'},
-  h('h2',{},'🧠 التوزيع الذكي للدراسة'),
-  h('div',{class:'mut'},'اختر طريقة بناء الخطة قبل إنشائها. خياري 7 و14 يوماً لا يحتاجان إلى موعد الانتهاء؛ أما خيار «حتى موعد الانتهاء» فيحتاج إلى تحديد موعد لكل فصل.'),
-  field('نطاق التوزيع',select(smartOpts.scope,[['all','كل المواد'],...subjects.map(x=>[String(x.id),'مادة: '+x.n+((S.smartPausedSubjects||[]).map(String).includes(String(x.id))||x.smartPaused?' — متوقفة مؤقتاً':'' )]),...(S.chs||[]).filter(c=>!c.arch).map(c=>{const sub=(S.subs||[]).find(x=>String(x.id)===String(c.sub));const setup=c.u&&(+c.t||0)>0;return [('chapter:'+String(c.id)),'فصل: '+c.n+' — '+((sub||{}).n||'مادة غير محددة')+(setup&&(+c.d||0)>=(+c.t||0)?' ✓ مكتمل':(!setup?' — يحتاج تحديد الوحدة والكمية':''))+(isSmartDistributionPaused(c,sub)?' — متوقف مؤقتاً':'')];})],e=>{smartOpts.scope=e.target.value;render()})),
+ const selectionLabel=chosenDistributionChapters.length?chosenDistributionChapters.length+' فصل محدد':'لم تختر فصولاً بعد';
+ const selectionMenu=subjects.length?h('div',{style:'display:grid;gap:8px;margin-top:10px'},subjects.map(sub=>{
+  const own=availableDistributionChapters.filter(c=>String(c.sub)===String(sub.id));
+  const chosen=own.filter(c=>selectedDistributionIds.has(String(c.id))).length;
+  const all=own.length>0&&chosen===own.length;
+  return h('details',{style:'border:1px solid var(--bd);border-radius:11px;padding:8px'},
+   h('summary',{},sub.n+' ('+chosen+'/'+own.length+' فصل)'),
+   own.length?h('button',{type:'button',class:'st '+(all?'s3':'s0'),style:'margin:4px 0 7px',onclick:()=>{const ids=new Set((S.smartDistributionChapters||[]).map(String));if(all)own.forEach(c=>ids.delete(String(c.id)));else own.forEach(c=>ids.add(String(c.id)));S.smartDistributionChapters=[...ids];flushSave();render()}},all?'إلغاء تحديد فصول المادة':'تحديد جميع فصول المادة'):'',
+   own.length?own.map(c=>{const checked=selectedDistributionIds.has(String(c.id));const status=!c.u||!(+c.t>0)?' — يحتاج وحدة وكمية':(+c.d||0)>=(+c.t||0)?' — مكتمل':'';return h('button',{type:'button',class:'row',style:'width:100%;text-align:right;justify-content:space-between;gap:8px;padding:9px 4px;border:0;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx)',onclick:()=>{const ids=new Set((S.smartDistributionChapters||[]).map(String));if(ids.has(String(c.id)))ids.delete(String(c.id));else ids.add(String(c.id));S.smartDistributionChapters=[...ids];flushSave();render()}},h('span',{},c.n+status),h('b',{style:'color:var(--ac)'},checked?'✓':'＋'))}):h('div',{class:'mut'},'لا توجد فصول لهذه المادة بعد.')
+  );
+ })):h('div',{class:'mut'},'أضف مادة وفصولاً من صفحة «الفصول» أولاً.');
+ const weeklySubjects=(S.subs||[]).filter(x=>!x.arch);
+ if(!weeklySubjects.some(x=>String(x.id)===String(weeklyDistributionOpts.subject)))weeklyDistributionOpts.subject=weeklySubjects[0]?weeklySubjects[0].id:"";
+ const weeklyChapters=(S.chs||[]).filter(c=>!c.arch&&String(c.sub)===String(weeklyDistributionOpts.subject));
+ if(!weeklyChapters.some(c=>String(c.id)===String(weeklyDistributionOpts.chapter)))weeklyDistributionOpts.chapter=weeklyChapters[0]?weeklyChapters[0].id:"";
+ const weeklySubjectCard=h('div',{style:'margin-top:12px'},
+  h('div',{class:'mut',style:'margin:6px 0 10px'},'أنشئ جدولاً للمادة كاملة أو لفصل واحد داخل كورس. لا يشترط وجود كمية إجمالية للفصل، والكمية لكل جلسة اختيارية.'),
+  field('الكورس / المادة',(()=>{const el=select(String(weeklyDistributionOpts.subject||''),weeklySubjects.map(x=>[String(x.id),x.n]),e=>{weeklyDistributionOpts.subject=e.target.value;weeklyDistributionOpts.chapter='';render()});el.id='weekly-subject';return el})()),
+  field('نطاق الجدول',(()=>{const el=select(weeklyDistributionOpts.target,[['subject','المادة كاملة'],['chapter','فصل واحد داخل المادة']],e=>{weeklyDistributionOpts.target=e.target.value;render()});el.id='weekly-target';return el})()),
+  weeklyDistributionOpts.target==='chapter'?field('الفصل المراد جدولته',(()=>{const el=select(String(weeklyDistributionOpts.chapter||''),weeklyChapters.map(c=>[String(c.id),c.n]),e=>{weeklyDistributionOpts.chapter=e.target.value});el.id='weekly-chapter';return el})()):'',
+  field('نوع المهام',(()=>{const el=select(weeklyDistributionOpts.unit,[['lecture','محاضرات / لقاءات'],['chapter','جلسات دراسة']],e=>{weeklyDistributionOpts.unit=e.target.value;render()});el.id='weekly-unit';return el})()),
+  field('عدد الجلسات الإجمالي',h('input',{id:'weekly-count',type:'number',min:1,max:200,step:1,value:weeklyDistributionOpts.count,style:'width:100%;padding:9px',oninput:e=>{weeklyDistributionOpts.count=e.target.value}})),
+  field('عدد الجلسات في الأسبوع',h('input',{id:'weekly-per-week',type:'number',min:1,max:21,step:1,value:weeklyDistributionOpts.perWeek,style:'width:100%;padding:9px',oninput:e=>{weeklyDistributionOpts.perWeek=e.target.value}})),
+  field('كمية كل جلسة (اختياري)',h('input',{id:'weekly-quantity',type:'number',min:0,step:'any',placeholder:'اتركه فارغاً إذا لا تريد تحديد كمية',value:weeklyDistributionOpts.quantity,style:'width:100%;padding:9px',oninput:e=>{weeklyDistributionOpts.quantity=e.target.value}})),
+  field('بداية الجدول',h('input',{id:'weekly-start',type:'date',min:today,value:weeklyDistributionOpts.start||today,style:'width:100%;padding:9px',oninput:e=>{weeklyDistributionOpts.start=e.target.value}})),
+  h('div',{class:'mut',style:'margin:7px 0'},'مثال: اختر كورساً ثم «فصل واحد»، وحدد الفصل، ثم 6 جلسات بمعدل جلستين أسبوعياً. ستُنشأ 6 مهام مرتبطة بذلك الفصل.'),
+  h('button',{id:'create-weekly-schedule',type:'button',class:'pri',style:'width:100%;margin-top:7px',disabled:!weeklySubjects.length||(weeklyDistributionOpts.target==='chapter'&&!weeklyChapters.length),onclick:e=>{e.preventDefault();e.stopPropagation();createWeeklySubjectSchedule()}},'إنشاء الجدول الأسبوعي'),
+  h('div',{id:'weekly-schedule-status',class:'mut',style:'margin-top:9px;padding:9px;border-radius:9px;background:var(--chip);overflow-wrap:anywhere',role:'status','aria-live':'polite'},weeklyDistributionNotice||'ستظهر رسالة تأكيد هنا بعد إنشاء الجدول.'),
+  (()=>{const plans=(S.weeklySchedules||[]).slice().reverse();return plans.length?plans.map(plan=>{
+   const planTasks=(S.td||[]).filter(t=>t&&String(t.weeklyScheduleId)===String(plan.id));
+   return h('div',{style:'border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:9px'},
+    h('div',{class:'row',style:'padding:0;align-items:center'},h('b',{},(plan.chapterName?plan.chapterName+' • ':'')+plan.subjectName+' • '+(plan.unit==='chapter'?'جلسات دراسة':'محاضرات')),h('span',{class:'mut'},plan.count+' إجمالي')),
+    h('div',{class:'mut',style:'margin:4px 0 8px'},plan.perWeek+' في الأسبوع • البداية '+plan.start+(plan.quantity==null?' • دون كمية محددة':' • '+plan.quantity+' لكل جلسة')),
+    h('div',{class:'row',style:'gap:7px;flex-wrap:wrap;margin:5px 0'},
+     h('button',{type:'button',class:'st s3',onclick:()=>{weeklyDeleteConfirm=weeklyDeleteConfirm==="schedule:"+String(plan.id)?"":"schedule:"+String(plan.id);render();}},'🗑️ حذف الجدول'),
+     h('span',{class:'mut'},'يمكنك تعديل أو حذف كل جلسة بشكل مستقل')
+    ),
+    weeklyDeleteConfirm==="schedule:"+String(plan.id)?h('div',{class:'card',style:'margin:8px 0;border:1px solid var(--danger,#b33);padding:10px'},h('b',{},'تأكيد حذف الجدول'),h('div',{class:'mut'},'سيتم حذف الجدول وجميع جلساته المرتبطة به. لا يمكن التراجع عن ذلك.'),h('div',{class:'row',style:'gap:8px;margin-top:8px'},h('button',{type:'button',class:'st s3',onclick:()=>{const ids=new Set([...(plan.taskIds||[]).map(String),...(plan.rows||[]).map(r=>String(r.id))]);S.td=(S.td||[]).filter(t=>String(t.weeklyScheduleId)!==String(plan.id)&&!ids.has(String(t.id)));S.weeklySchedules=(S.weeklySchedules||[]).filter(x=>String(x.id)!==String(plan.id));weeklyTaskEdit="";weeklyDeleteConfirm="";flushSave();render();}},'نعم، احذف الجدول'),h('button',{type:'button',class:'st',onclick:()=>{weeklyDeleteConfirm="";render();}},'إلغاء'))):"",
+    planTasks.length?planTasks.sort((a,b)=>(a.d||'').localeCompare(b.d||'')).map(t=>h('div',{class:'card',style:'padding:9px;margin:7px 0;background:var(--chip)'},tdRow(t,dk(new Date())))):h('div',{class:'mut'},'لا توجد جلسات متبقية لهذا الجدول.')
+   );
+  }):h('div',{class:'mut',style:'margin-top:10px'},'لم تنشئ أي جدول أسبوعي بعد.');})()
+ );
+ const smartSettingsCard=h('div',{},
+  h('h2',{},'🧠 إعدادات التوزيع الذكي'),
   field('مدة الخطة',select(smartOpts.range,[['7','7 أيام قادمة'],['14','14 يوماً قادمة'],['exam','حتى موعد الانتهاء']],e=>{smartOpts.range=e.target.value;render()})),
   field('طريقة التوزيع',select(smartOpts.distribution,[['even','توزيع متساوٍ'],['front','تركيز أكبر في الأيام الأولى']],e=>{smartOpts.distribution=e.target.value;render()})),
   smartOpts.distribution==='even'?
@@ -1051,18 +1249,26 @@ function smartDistributionView(){
   h('button',{type:'button',class:'pri',style:'width:100%;margin-top:8px',onclick:()=>{showSmartPlanStatus('جارٍ إنشاء الخطة...');try{buildSmartStudyPlan()}catch(err){console.error(err);showSmartPlanStatus('تعذر إنشاء الخطة: '+String(err&&err.message||err),true)}}},'✨ أنشئ الخطة حسب الخيارات'),
   h('div',{id:'smart-plan-status',class:'mut',style:'display:none;margin-top:10px;padding:10px;border-radius:9px;background:var(--chip);overflow-wrap:anywhere'},'')
  );
- const selectedScope=String(smartOpts.scope||'all');
- const selectedChapter=selectedScope.startsWith('chapter:')?(S.chs||[]).find(c=>String(c.id)===selectedScope.slice(8)):null;
- const selectedSubject=selectedChapter?(S.subs||[]).find(x=>String(x.id)===String(selectedChapter.sub)):((S.subs||[]).find(x=>String(x.id)===selectedScope));
- const selectedPaused=selectedScope!=='all'&&(selectedChapter?isSmartDistributionPaused(selectedChapter,selectedSubject):selectedSubject&&isSmartDistributionPaused({sub:selectedSubject.id},selectedSubject));
- const pausedScopeCard=selectedPaused?h('div',{class:'card',style:'border:1px solid #e3c98b;background:#fff9e9'},h('b',{},'⏸ هذا '+(selectedChapter?'الفصل':'المادة')+' متوقف مؤقتاً'),h('div',{class:'mut',style:'margin:7px 0'},'لن تُنشأ له مهام جديدة ولن يدخل في إعادة التوزيع ما دام متوقفاً. يمكنك استئنافه الآن، ثم إنشاء الخطة يدويًا عند رغبتك.'),h('button',{type:'button',class:'pri',style:'width:100%',onclick:()=>{if(selectedChapter){if(selectedSubject&&((S.smartPausedSubjects||[]).map(String).includes(String(selectedSubject.id))||selectedSubject.smartPaused)){showSmartPlanStatus('المادة الأم متوقفة أيضاً؛ استأنف المادة أولاً.',true);return;}setSmartPause(selectedChapter,'chapter',false);}else if(selectedSubject){setSmartPause(selectedSubject,'subject',false);}showSmartPlanStatus('تم استئناف '+(selectedChapter?'الفصل':'المادة')+'. اضغط «أنشئ الخطة حسب الخيارات» لإنشاء التوزيع من جديد.',false);}},'▶ استئناف '+(selectedChapter?'الفصل':'المادة'))):'';
+ const methodPicker=h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0'},
+  h('button',{type:'button',class:'st '+(distributionMode==='smart'?'s3':'s0'),style:'padding:12px',onclick:()=>{distributionMode='smart';render()}},'🧠 التوزيع الذكي'),
+  h('button',{type:'button',class:'st '+(distributionMode==='weekly'?'s3':'s0'),style:'padding:12px',onclick:()=>{distributionMode='weekly';render()}},'🗓️ الجدول الأسبوعي')
+ );
+ const optionsCard=h('div',{class:'card'},
+  h('h2',{},'📚 التوزيع الدراسي'),
+  h('div',{class:'mut'},'اختر طريقة واحدة: التوزيع الذكي للفصول ذات الكميات المحددة، أو الجدول الأسبوعي لجدولة مادة كاملة أو فصل واحد من كورس.'),
+  methodPicker,
+  distributionMode==='weekly'?weeklySubjectCard:h('div',{},
+   h('div',{style:'margin:10px 0'},h('b',{},'المواد والفصول المراد توزيعها'),selectionMenu,h('div',{class:'mut',style:'margin-top:8px'},'المحدد حالياً: '+selectionLabel)),
+   smartSettingsCard
+  )
+ );
  const isSmartPlanTask=t=>!!(t&&(t.smartPlan===true||t.planType==="smart"));
  const allSmartTasks=(S.td||[]).filter(t=>isSmartPlanTask(t)&&selectedDistributionIds.has(String(t.c)));
  const dashboardRows=(S.chs||[]).filter(c=>!c.arch&&selectedDistributionIds.has(String(c.id))&&c.u&&(+c.t||0)>0).map(c=>{const sub=(S.subs||[]).find(x=>String(x.id)===String(c.sub));const total=Math.max(0,+c.t||0);const smart=(S.td||[]).filter(t=>isSmartPlanTask(t)&&String(t.c)===String(c.id));/* تقدم الخطة يُحتسب من إنجاز المهام الذكية نفسها أيضاً؛ فزر «إنجاز» لا يحدّث c.d في بعض أنواع المهام. نستخدم الأكبر لتجنب جمع نفس الصفحات مرتين عندما تكون الجلسات قد حدّثت c.d بالفعل. */const planProgress=smart.reduce((a,t)=>a+Math.min(Math.max(0,+t.q||0),tdDone(t)?Math.max(0,+t.q||0):Math.max(0,+got(t)||0)),0);const done=Math.min(total,Math.max(0,+c.d||0,planProgress));const remaining=Math.max(0,total-done),pct=total?Math.round(done/total*100):0;const days=c.ex?Math.max(0,Math.ceil((pd(c.ex)-pd(today))/86400000)):null;const needed=days!==null&&days>=0?Math.ceil(remaining/Math.max(1,days+1)):null;const completed=smart.filter(tdDone).length,open=smart.filter(t=>!tdDone(t)).length;return {c,sub,total,done,remaining,pct,days,needed,completed,open}});
  const sumTotal=dashboardRows.reduce((a,x)=>a+x.total,0),sumDone=dashboardRows.reduce((a,x)=>a+x.done,0),sumRemaining=Math.max(0,sumTotal-sumDone),overall=sumTotal?Math.round(sumDone/sumTotal*100):0;
  const smartDoneCount=allSmartTasks.filter(tdDone).length,smartOpenCount=allSmartTasks.filter(t=>!tdDone(t)&&!t.pp).length,smartLateCount=allSmartTasks.filter(t=>!tdDone(t)&&!t.pp&&t.d&&t.d<today).length;
  const dashboardCard=h('div',{class:'card'},h('h2',{},'📊 لوحة متابعة الخطة الذكية'),h('div',{class:'grid'},kp2(overall+'%','إنجاز المنهج'),kp2(sumDone+'','وحدة منجزة'),kp2(sumRemaining+'','وحدة متبقية'),kp2(smartDoneCount+'','مهام مكتملة'),kp2(smartOpenCount+'','مهام متبقية')),h('div',{class:'pbar',style:'margin:8px 0 12px'},h('i',{style:'width:'+overall+'%'})),smartLateCount?h('div',{class:'mut',style:'padding:10px;margin:8px 0;border-radius:8px;background:#fff2e5;color:#9a4b00'},'⚠ لديك '+smartLateCount+' مهام متأخرة عن موعدها. راجع إعادة التوزيع لتدارك التأخير.'):'',dashboardRows.length?dashboardRows.map(x=>h('div',{class:'row',style:'display:block;padding:10px 0'},h('div',{style:'display:flex;justify-content:space-between;gap:8px'},h('b',{},(x.sub?x.sub.n+' • ':'')+x.c.n+(isSmartDistributionPaused(x.c,x.sub)?' — متوقف مؤقتاً':'')),h('div',{style:'display:flex;align-items:center;gap:7px'},h('b',{},x.pct+'%'),h('button',{type:'button',class:'st '+((S.smartPausedChapters||[]).map(String).includes(String(x.c.id))||x.c.smartPaused?'s3':'s0'),onclick:()=>setSmartPause(x.c,'chapter',!((S.smartPausedChapters||[]).map(String).includes(String(x.c.id))||x.c.smartPaused))},((S.smartPausedChapters||[]).map(String).includes(String(x.c.id))||x.c.smartPaused)?'▶ استئناف الفصل':'⏸ إيقاف الفصل'),h('button',{type:'button',class:'st '+(x.sub&&((S.smartPausedSubjects||[]).map(String).includes(String(x.sub.id))||x.sub.smartPaused)?'s3':'s0'),onclick:()=>x.sub&&setSmartPause(x.sub,'subject',!((S.smartPausedSubjects||[]).map(String).includes(String(x.sub.id))||x.sub.smartPaused))},x.sub&&((S.smartPausedSubjects||[]).map(String).includes(String(x.sub.id))||x.sub.smartPaused)?'▶ استئناف المادة':'⏸ إيقاف المادة'))),h('div',{class:'pbar',style:'margin:7px 0'},h('i',{style:'width:'+x.pct+'%'})),h('div',{class:'mut'},(isSmartDistributionPaused(x.c,x.sub)?'الخطة متوقفة مؤقتاً؛ لن تُنشأ لها مهام جديدة. ':'')+'المنجز: '+x.done+' • المتبقي: '+x.remaining+' '+(UN[x.c.u]||'')+' • مهام الخطة: '+x.completed+' مكتملة / '+x.open+' مفتوحة'),x.days!==null?h('div',{class:'mut'},x.days===0?'موعد الانتهاء اليوم':x.days<0?'موعد الانتهاء مضى':'الأيام المتبقية: '+x.days+' • المعدل المطلوب: '+x.needed+' '+(UN[x.c.u]||'')+' يومياً'):'',x.days!==null&&x.days>=0&&x.needed!==null&&x.needed>(smartOpts.normalQty||10)?h('div',{class:'mut',style:'color:#a66b00'},'تنبيه: قد تحتاج إلى زيادة الكمية اليومية لتلحق بموعد الانتهاء.'):'') ):h('div',{class:'mut'},'أضف فصولاً بكميات إجمالية لعرض تقدمك هنا.'));
- const examDateCard=h('div',{class:'card'},h('h2',{},'📅 مواعيد الانتهاء'),h('div',{class:'mut'},'يمكنك إضافة موعد الانتهاء أو تعديله مباشرة من صفحة التوزيع، وسيُحفظ في بيانات الفصل نفسه.'),editableChapters.length?editableChapters.map(({c,sub})=>h('div',{class:'row',style:'align-items:center;gap:10px;margin:10px 0'},h('div',{style:'flex:1;min-width:0'},h('b',{},sub.n+' • '+c.n),h('div',{class:'mut'},'المتبقي: '+Math.max(0,(+c.t||0)-(+c.d||0))+' '+(UN[c.u]||''))),h('div',{style:'display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end'},h('input',{type:'date',value:c.ex||'',style:'max-width:155px','aria-label':'موعد الانتهاء '+c.n,onchange:e=>{c.ex=e.target.value;smartOpts.range='exam';save();render();if(c.ex&&c.ex>=dk(new Date())&&(S.smartDistributionChapters||[]).map(String).includes(String(c.id)))buildSmartStudyPlan()}}),c.ex?h('button',{type:'button',class:'st s0',onclick:e=>{e.preventDefault();e.stopPropagation();c.ex='';flushSave();render()}},'مسح الموعد'):''))):h('div',{class:'mut'},'لا توجد فصول نشطة بكمية متبقية لإضافة موعد الانتهاء لها.'));
+ const examDateCard=h('div',{class:'card'},h('h2',{},'📅 مواعيد الانتهاء'),h('div',{class:'mut'},'يمكنك إضافة موعد الانتهاء أو تعديله مباشرة من صفحة التوزيع، وسيُحفظ في بيانات الفصل نفسه.'),editableChapters.length?editableChapters.map(({c,sub})=>h('div',{class:'row',style:'align-items:center;gap:10px;margin:10px 0'},h('div',{style:'flex:1;min-width:0'},h('b',{},sub.n+' • '+c.n),h('div',{class:'mut'},'المتبقي: '+Math.max(0,(+c.t||0)-(+c.d||0))+' '+(UN[c.u]||''))),h('div',{style:'display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end'},h('input',{type:'date',value:c.ex||'',style:'max-width:155px','aria-label':'موعد الانتهاء '+c.n,onchange:e=>{c.ex=e.target.value;syncDeadlineTasks();smartOpts.range='exam';save();render();if(c.ex&&c.ex>=dk(new Date())&&(S.smartDistributionChapters||[]).map(String).includes(String(c.id)))buildSmartStudyPlan()}}),c.ex?h('button',{type:'button',class:'st s0',onclick:e=>{e.preventDefault();e.stopPropagation();c.ex='';syncDeadlineTasks();flushSave();render()}},'مسح الموعد'):''))):h('div',{class:'mut'},'لا توجد فصول نشطة بكمية متبقية لإضافة موعد الانتهاء لها.'));
  const chapterCards=chapters.filter(({c})=>selectedDistributionIds.has(String(c.id))).length?chapters.filter(({c})=>selectedDistributionIds.has(String(c.id))).map(({c,sub})=>{
   const left=Math.max(1,Math.round((pd(c.ex)-pd(today))/86400000)+1);
   const rem=Math.max(0,(+c.t||0)-(+c.d||0));
@@ -1114,7 +1320,6 @@ function smartDistributionView(){
      // حذف الخطة يزيل الفصول المختارة من قائمة التوزيع فقط، ولا يحذف المواد أو الفصول الأصلية.
      S.smartDistributionChapters=[];
      S.smartPausedChapters=(S.smartPausedChapters||[]).filter(id=>!selectedForDelete.has(String(id)));
-     smartOpts.scope="all";
      save();
      render();
     }
@@ -1123,7 +1328,7 @@ function smartDistributionView(){
   smartDeleteArmed?h('div',{class:'mut',style:'color:#a32626;margin:6px 0'},'اضغط مرة ثانية لحذف مهام التوزيع للفصول المحددة فقط، بما فيها المكتملة. لن تُحذف الفصول أو مهام الفصول الأخرى.'):'',
   smartTasks.length?smartTasks.map(t=>h('div',{class:'card',style:'padding:10px;margin:8px 0'},tdRow(t,today),h('div',{class:'row',style:'border-top:1px solid var(--bd);margin-top:6px;padding-top:9px;flex-wrap:wrap'},h('button',{type:'button',class:'st '+(t.smartPinned?'s3':'s0'),onclick:()=>{t.smartPinned=!t.smartPinned;save();render()}},t.smartPinned?'🔒 مهمة مثبتة':'📌 تثبيت المهمة'),h('label',{},'تحديد أولوية هذه المهمة'),(()=>{const q=h('select',{style:'min-width:145px;padding:8px;border-radius:8px',onchange:e=>{t.priority=+e.target.value;t.priorityManual=true;save();render()}},PRIORITIES.map(x=>h('option',{value:x[0]},x[1])));q.value=String(t.priority||3);return q})()))):h('div',{class:'mut'},allSmartTasks.length?'لا توجد مهام مفتوحة؛ جميع مهام الخطة مكتملة.':'لم تُنشأ مهام ذكية بعد.')
  );
- return h('div',{},dashboardCard,selectionCard,optionsCard,pausedScopeCard,examDateCard,...(Array.isArray(chapterCards)?chapterCards:[chapterCards]),smartReviewCard,tasksCard);
+ return h('div',{},dashboardCard,optionsCard,examDateCard,...(Array.isArray(chapterCards)?chapterCards:[chapterCards]),smartReviewCard,tasksCard);
 }
 function render(){if(!ready)return;const sy=window.scrollY;const page=({d:dayView,t:todoView,s:statsView,c:chView,g:setView,p:smartDistributionView}[view]||dayView);try{$("#m").replaceChildren(page())}catch(err){console.error("Page render error:",view,err);const box=h("div",{class:"card"},h("h2",{},"تعذر عرض هذه الصفحة"),h("div",{class:"mut"},"حدث خطأ غير متوقع أثناء العرض. بياناتك محفوظة ولم تتأثر."),h("div",{class:"sp"}),h("button",{class:"pri",onclick:()=>{render()}},"إعادة المحاولة"),h("button",{onclick:()=>{view="d";render()}},"العودة إلى اليوم"));$("#m").replaceChildren(box)}
 $("#nv").replaceChildren(...[["d","📅","اليوم"],["t","✅","المهام"],["p","🧠","التوزيع"],["s","📊","الإحصاء"],["c","📖","الفصول"],["g","⚙️","الإعدادات"]].map(([k,i,t])=>h("button",{class:view==k?"on":"",onclick:()=>{view=k;try{render();scrollTo(0,0)}catch(err){console.error("Navigation render error:",err);const m=$("#m");if(m){m.replaceChildren(h("div",{class:"card"},h("h2",{},"تعذر فتح هذه القائمة"),h("div",{class:"mut"},"حدث خطأ أثناء عرض صفحة التوزيع. أعد تحميل التطبيق، وإذا تكرر الخطأ أرسل لقطة شاشة."),h("button",{class:"pri",onclick:()=>{view="p";try{render()}catch(e){console.error(e)}}},"إعادة المحاولة")));}}}},h("span",{},i),t)));scrollTo(0,sy);lvCheck()}
@@ -1154,7 +1359,7 @@ if("serviceWorker" in navigator){
  });
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-load().then(()=>{checkTaskReminders();setInterval(checkTaskReminders,60000);setInterval(pomoTick,250);if(cloudEnabled()){cloudStatus("المزامنة اليدوية والتلقائية اليومية مفعّلة.");cloudDailySync()}});
+load().then(()=>{syncDeadlineTasks();save();checkTaskReminders();setInterval(checkTaskReminders,60000);setInterval(pomoTick,250);if(cloudEnabled()){cloudStatus("المزامنة اليدوية والتلقائية اليومية مفعّلة.");cloudDailySync()}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){checkTaskReminders();cloudDailySync()}});
 window.addEventListener("focus",()=>{checkTaskReminders();cloudDailySync()});
 window.addEventListener("online",()=>{cloudDailySync()});
